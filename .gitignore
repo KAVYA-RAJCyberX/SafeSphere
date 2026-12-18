@@ -1,0 +1,17 @@
+# Environment variables (never commit .env)
+.env
+.env.*
+!.env.example
+infrastructure/docker/.env
+
+# Build outputs
+backend/target/
+*.jar
+*.class
+
+# Logs & IDE files
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

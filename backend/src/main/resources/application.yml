@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: safesphere-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:safesphere}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+
+safesphere:
+  nats:
+    url: ${NATS_URL:nats://localhost:4222}
+  licensing:
+    rsa-private-key: ${LICENCE_RSA_PRIVATE_KEY:}
+    rsa-public-key: ${LICENCE_RSA_PUBLIC_KEY:}
+    expiry-check-cron: ${LICENCE_EXPIRY_CHECK_CRON:0 0 2 * * *}
+  incidents:
+    dedup-window-seconds: ${INCIDENT_DEDUP_WINDOW_SECONDS:60}
+    escalation-timeout-minutes: ${INCIDENT_ESCALATION_TIMEOUT_MINUTES:15}
+    escalation-check-ms: ${INCIDENT_ESCALATION_CHECK_MS:60000}
+  notifications:
+    email:
+      enabled: ${NOTIFICATIONS_EMAIL_ENABLED:true}
+    webhook:
+      url: ${NOTIFICATIONS_WEBHOOK_URL:}
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:15}
+    refresh-token-days: ${JWT_REFRESH_TOKEN_DAYS:7}
+  security:
+    rtsp-encryption-key: ${RTSP_ENCRYPTION_KEY}
+    login-rate-limit:
+      max-attempts: ${LOGIN_MAX_FAILED_ATTEMPTS:5}
+      lock-minutes: ${LOGIN_LOCK_MINUTES:15}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
