@@ -49,4 +49,7 @@ public class DetectionEvent extends TenantEntity {
 
     @Column(name = "evidence_path", length = 1024)
     private String evidencePath;
+
+    @Column(name = "idempotency_key", length = 128)
+    private String idempotencyKey;
 }

@@ -71,12 +71,16 @@ class PostgresIntegrationTest {
                 "detection_events",
                 "incidents",
                 "audit_logs",
-                "refresh_tokens"
+                "refresh_tokens",
+                "subscription_plans",
+                "tenant_subscriptions",
+                "remote_commands"
         );
 
         List<String> roles = jdbcTemplate.queryForList("SELECT name FROM roles", String.class);
         assertThat(roles).containsExactlyInAnyOrder(
                 "PLATFORM_ADMIN",
+                "PLATFORM_SUPPORT",
                 "TENANT_ADMIN",
                 "SITE_MANAGER",
                 "SAFETY_OFFICER",

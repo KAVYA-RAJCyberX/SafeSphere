@@ -15,4 +15,8 @@ public interface DetectionEventRepository extends JpaRepository<DetectionEvent, 
             String zoneName,
             Instant since
     );
+
+    Optional<DetectionEvent> findByIdAndTenantId(UUID id, UUID tenantId);
+
+    Optional<DetectionEvent> findByTenantIdAndIdempotencyKey(UUID tenantId, String idempotencyKey);
 }

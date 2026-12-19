@@ -11,4 +11,4 @@ RUN chown -R safesphere:safesphere /app
 USER safesphere
 
 ENV PYTHONPATH=/app
-CMD ["python", "-c", "import time; print('SafeSphere edge-agent running (outbound only)'); time.sleep(3600)"]
+CMD ["python", "-m", "edge_agent.service"]

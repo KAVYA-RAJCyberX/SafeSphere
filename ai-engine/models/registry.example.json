@@ -1,0 +1,52 @@
+{
+  "active_models": {
+    "person": {
+      "version": "none",
+      "path": "",
+      "sha256": "",
+      "device": "cpu",
+      "licence": "Apache-2.0 (expected)",
+      "validation_status": "VALIDATION_REQUIRED"
+    },
+    "helmet": {
+      "version": "none",
+      "path": "",
+      "sha256": "",
+      "device": "cpu",
+      "licence": "",
+      "validation_status": "VALIDATION_REQUIRED"
+    },
+    "safety_vest": {
+      "version": "none",
+      "path": "",
+      "sha256": "",
+      "device": "cpu",
+      "licence": "",
+      "validation_status": "VALIDATION_REQUIRED"
+    },
+    "fire": {
+      "version": "none",
+      "path": "",
+      "sha256": "",
+      "device": "cpu",
+      "licence": "",
+      "validation_status": "VALIDATION_REQUIRED"
+    },
+    "smoke": {
+      "version": "none",
+      "path": "",
+      "sha256": "",
+      "device": "cpu",
+      "licence": "",
+      "validation_status": "VALIDATION_REQUIRED"
+    },
+    "vehicle": {
+      "version": "none",
+      "path": "",
+      "sha256": "",
+      "device": "cpu",
+      "licence": "",
+      "validation_status": "VALIDATION_REQUIRED"
+    }
+  }
+}

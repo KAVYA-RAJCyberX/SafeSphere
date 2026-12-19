@@ -39,6 +39,16 @@ public class EdgeEventIngestionService {
 
     @Transactional
     public EdgeEventResponse ingest(String rawDeviceToken, EdgeEventRequest request, String clientIp) {
+        return ingest(rawDeviceToken, request, null, clientIp);
+    }
+
+    @Transactional
+    public EdgeEventResponse ingest(
+            String rawDeviceToken,
+            EdgeEventRequest request,
+            String idempotencyKey,
+            String clientIp
+    ) {
         if (rawDeviceToken == null || rawDeviceToken.isBlank()) {
             throw new BadCredentialsException("Missing edge device token");
         }
@@ -53,6 +63,27 @@ public class EdgeEventIngestionService {
 
         cameraRepository.findByIdAndTenantId(request.cameraId(), tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Camera not found for edge device tenant"));
+
+        String normalizedIdem = (idempotencyKey != null && !idempotencyKey.isBlank())
+                ? idempotencyKey.trim()
+                : null;
+        if (normalizedIdem != null) {
+            Optional<DetectionEvent> byIdem = detectionEventRepository
+                    .findByTenantIdAndIdempotencyKey(tenantId, normalizedIdem);
+            if (byIdem.isPresent()) {
+                DetectionEvent existingEvent = byIdem.get();
+                Incident existingIncident = incidentRepository
+                        .findFirstByEventIdAndTenantId(existingEvent.getId(), tenantId)
+                        .orElseThrow(() -> new IllegalStateException("Existing event missing linked incident"));
+                return new EdgeEventResponse(
+                        existingEvent.getId(),
+                        existingIncident.getId(),
+                        true,
+                        existingIncident.getStatus(),
+                        "Duplicate event suppressed by Idempotency-Key"
+                );
+            }
+        }
 
         String type = request.type().trim().toUpperCase();
         String zoneName = request.zoneName().trim();
@@ -89,6 +120,7 @@ public class EdgeEventIngestionService {
         event.setEventTimestamp(request.timestamp());
         event.setBbox(request.bbox());
         event.setEvidencePath(request.evidencePath());
+        event.setIdempotencyKey(normalizedIdem);
         event = detectionEventRepository.save(event);
 
         Incident incident = new Incident();

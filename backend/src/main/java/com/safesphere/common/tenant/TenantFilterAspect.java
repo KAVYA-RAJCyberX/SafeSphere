@@ -32,7 +32,7 @@ public class TenantFilterAspect {
         }
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof AuthenticatedUser user
-                && user.role() == Role.PLATFORM_ADMIN) {
+                && (user.role() == Role.PLATFORM_ADMIN || user.role() == Role.PLATFORM_SUPPORT)) {
             return;
         }
         Session session = entityManager.unwrap(Session.class);

@@ -1,9 +1,79 @@
 export type Role =
   | "PLATFORM_ADMIN"
+  | "PLATFORM_SUPPORT"
   | "TENANT_ADMIN"
   | "SITE_MANAGER"
   | "SAFETY_OFFICER"
   | "VIEWER";
+
+export type SubscriptionState =
+  | "ACTIVE"
+  | "PAYMENT_PENDING"
+  | "GRACE_PERIOD"
+  | "SUSPENDED"
+  | "EXPIRED"
+  | "REACTIVATION_REQUIRED";
+
+export type RemoteCommandType =
+  | "ACTIVATE"
+  | "SUSPEND"
+  | "REACTIVATE"
+  | "RENEW"
+  | "UPDATE_LIMITS"
+  | "UPDATE_MODULES";
+
+export interface PlatformTenantOverview {
+  tenantId: string;
+  tenantName: string;
+  tenantSlug: string;
+  tenantStatus: string;
+  subscriptionId: string | null;
+  installationId: string | null;
+  subscriptionState: string;
+  maxCameras: number;
+  registeredCameras: number;
+  onlineEdgeDevices: number;
+  totalEdgeDevices: number;
+  lastHeartbeatAt: string | null;
+  softwareVersion: string | null;
+  enabledModules: string[];
+  expiryDate: string | null;
+  gracePeriodDays: number;
+}
+
+export interface RemoteCommand {
+  id: string;
+  tenantId: string;
+  subscriptionId: string;
+  installationId: string;
+  commandType: RemoteCommandType;
+  payloadBase64: string;
+  signatureBase64: string;
+  algorithm: string;
+  nonce: string;
+  issuedAt: string;
+  expiresAt: string;
+  status: string;
+  previousState: string | null;
+  newState: string | null;
+  appliedAt: string | null;
+  resultMessage: string | null;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  code: string;
+  name: string;
+  billingTerm: string;
+  maxCameras: number;
+  maxSites: number;
+  maxUsers: number;
+  enabledModules: string[];
+  evidenceStorageGb: number;
+  retentionDays: number;
+  supportLevel: string;
+  active: boolean;
+}
 
 export type IncidentStatus =
   | "OPEN"

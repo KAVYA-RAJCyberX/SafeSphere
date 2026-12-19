@@ -58,6 +58,12 @@ const NAV_ITEMS: NavItem[] = [
     icon: Building2,
     roles: ["PLATFORM_ADMIN"],
   },
+  {
+    label: "Platform Admin",
+    href: "/platform-admin",
+    icon: ShieldAlert,
+    roles: ["PLATFORM_ADMIN", "PLATFORM_SUPPORT"],
+  },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 

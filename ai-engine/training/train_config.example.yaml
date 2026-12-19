@@ -1,0 +1,14 @@
+# SafeSphere AI training configuration example (permissively licensed architectures)
+model_name: person
+version: "0.1.0"
+architecture: yolox-s   # Apache-2.0 (avoid AGPL unless explicitly approved)
+input_size: [640, 640]
+device: cpu             # cpu | cuda
+epochs: 50
+batch_size: 16
+learning_rate: 0.001
+dataset_manifest: datasets/person/v1/manifest.json
+output_onnx: models/person/0.1.0/model.onnx
+confidence_threshold: 0.5
+classes:
+  - person

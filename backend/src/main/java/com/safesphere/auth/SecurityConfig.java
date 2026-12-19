@@ -77,6 +77,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/edge/events",
+                                "/api/v1/edge/config",
+                                "/api/v1/edge/heartbeat",
                                 "/api/v1/licences/validate",
                                 "/api/v1/licences/public-key",
                                 "/actuator/health",

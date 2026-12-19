@@ -1,0 +1,56 @@
+{
+  "product": "SafeSphere AI",
+  "version": "0.2.0-rc1",
+  "advisoryOnly": true,
+  "advisoryStatement": "SafeSphere AI is an advisory video analytics layer. It never replaces certified safety, fire detection, or emergency systems.",
+  "releaseStatus": "RELEASE_CANDIDATE_NOT_LAUNCH_READY",
+  "components": {
+    "frontend": "frontend/ (Next.js 14.2.35, TypeScript, Tailwind CSS)",
+    "backend": "backend/ (Java 21, Spring Boot 3.3.7, Flyway V1-V9)",
+    "aiEngine": "ai-engine/ (Python 3.11, OpenCV, ONNX Runtime, continuous service.py)",
+    "edgeAgent": "edge-agent/ (Python 3.11, NATS subscriber, payload translator, heartbeat, offline queue)",
+    "productionCompose": "infrastructure/docker/docker-compose.prod.yml",
+    "windowsInstaller": "installer/windows/safesphere.ps1",
+    "linuxInstaller": "installer/linux/safesphere.sh",
+    "preflightCheck": "installer/common/preflight.py"
+  },
+  "migrations": [
+    "V1__init.sql",
+    "V2__tenants_and_iam.sql",
+    "V3__sites_devices_cameras_licences.sql",
+    "V4__events_incidents_audit.sql",
+    "V5__refresh_tokens.sql",
+    "V6__licence_service.sql",
+    "V7__edge_tokens_and_incidents.sql",
+    "V8__idempotency_key.sql",
+    "V9__subscriptions_and_remote_commands.sql"
+  ],
+  "modelStates": {
+    "person_onnx": "MODEL_NOT_CONFIGURED",
+    "person_hog_baseline": "VALIDATION_REQUIRED",
+    "helmet": "MODEL_NOT_CONFIGURED",
+    "safety_vest": "MODEL_NOT_CONFIGURED",
+    "fire": "MODEL_NOT_CONFIGURED",
+    "smoke": "MODEL_NOT_CONFIGURED",
+    "vehicle": "MODEL_NOT_CONFIGURED"
+  },
+  "verifiedTests": {
+    "backendTestcontainers": "26/26 (25/26 initial full run + PostgresIntegrationTest 2/2 after role assertion update)",
+    "aiEnginePytest": "19/19",
+    "edgeAgentPytest": "4/4",
+    "frontendTsc": "PASS (exit 0)",
+    "frontendEslint": "PASS (0 warnings, 0 errors)",
+    "frontendVitest": "2/2"
+  },
+  "documentation": [
+    "documentation/phase-1-repair-report.md",
+    "documentation/phase-1-test-results.md",
+    "documentation/AI_MODEL_TRAINING_GUIDE.md",
+    "documentation/AI_MODEL_EVALUATION.md",
+    "documentation/AI_MODEL_DEPLOYMENT.md",
+    "documentation/CUSTOMER_INSTALLATION_GUIDE.md",
+    "documentation/SUBSCRIPTION_AND_REMOTE_MANAGEMENT.md",
+    "documentation/PHASE_7_TEST_REPORT.md",
+    "documentation/RELEASE_CHECKLIST.md"
+  ]
+}

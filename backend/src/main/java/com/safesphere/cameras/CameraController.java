@@ -2,9 +2,11 @@ package com.safesphere.cameras;
 
 import com.safesphere.cameras.dto.CameraResponse;
 import com.safesphere.cameras.dto.CreateCameraRequest;
+import com.safesphere.common.exception.ConflictException;
 import com.safesphere.common.exception.ResourceNotFoundException;
 import com.safesphere.common.security.RtspEncryptionService;
 import com.safesphere.common.tenant.TenantContext;
+import com.safesphere.licensing.LicenceRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,6 +35,23 @@ public class CameraController {
     private final CameraRepository cameraRepository;
     private final CameraZoneRepository cameraZoneRepository;
     private final RtspEncryptionService rtspEncryptionService;
+    private final LicenceRepository licenceRepository;
+
+    @org.springframework.beans.factory.annotation.Value("${safesphere.mediamtx.hls-base-url:http://localhost:8888}")
+    private String mediamtxHlsBaseUrl;
+
+    @org.springframework.beans.factory.annotation.Value("${safesphere.mediamtx.webrtc-base-url:http://localhost:8889}")
+    private String mediamtxWebrtcBaseUrl;
+
+    public record CameraPlaybackResponse(
+            UUID cameraId,
+            String streamKey,
+            String hlsUrl,
+            String webrtcUrl,
+            String protocol,
+            String advisoryNote
+    ) {
+    }
 
     public record CreateZoneRequest(
             @jakarta.validation.constraints.NotBlank String name,
@@ -106,11 +125,44 @@ public class CameraController {
         return ResponseEntity.ok(toResponse(camera));
     }
 
+    @GetMapping("/{id}/playback")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN','TENANT_ADMIN','SITE_MANAGER','SAFETY_OFFICER','VIEWER')")
+    @Operation(summary = "Get browser-safe MediaMTX HLS/WebRTC relay URLs (never returns RTSP credentials)")
+    public ResponseEntity<CameraPlaybackResponse> getPlayback(@PathVariable UUID id) {
+        UUID tenantId = TenantContext.requireTenantId();
+        Camera camera = cameraRepository.findByIdAndTenantId(id, tenantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Camera not found"));
+        String streamKey = "cam-" + camera.getId();
+        String hlsBase = mediamtxHlsBaseUrl.endsWith("/")
+                ? mediamtxHlsBaseUrl.substring(0, mediamtxHlsBaseUrl.length() - 1)
+                : mediamtxHlsBaseUrl;
+        String webrtcBase = mediamtxWebrtcBaseUrl.endsWith("/")
+                ? mediamtxWebrtcBaseUrl.substring(0, mediamtxWebrtcBaseUrl.length() - 1)
+                : mediamtxWebrtcBaseUrl;
+        return ResponseEntity.ok(new CameraPlaybackResponse(
+                camera.getId(),
+                streamKey,
+                hlsBase + "/" + streamKey + "/index.m3u8",
+                webrtcBase + "/" + streamKey,
+                "HLS_AND_WEBRTC_VIA_MEDIAMTX",
+                "Relay URL only. Raw RTSP URLs and camera credentials are never sent to the browser."
+        ));
+    }
+
     @PostMapping
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN','TENANT_ADMIN','SITE_MANAGER')")
     @Operation(summary = "Create a camera in the current tenant")
     public ResponseEntity<CameraResponse> createCamera(@Valid @RequestBody CreateCameraRequest request) {
         UUID tenantId = TenantContext.requireTenantId();
+        int maxAllowed = licenceRepository.sumActiveMaxCameras(tenantId, java.time.LocalDate.now());
+        if (maxAllowed > 0) {
+            long activeCount = cameraRepository.countByTenantIdAndStatusNot(tenantId, "DELETED");
+            if (activeCount >= maxAllowed) {
+                throw new ConflictException(
+                        "Licence camera limit reached (" + activeCount + "/" + maxAllowed + ")"
+                );
+            }
+        }
         Camera camera = new Camera();
         camera.setTenantId(tenantId);
         camera.setSiteId(request.siteId());

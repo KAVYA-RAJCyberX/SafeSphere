@@ -12,4 +12,4 @@ RUN chown -R safesphere:safesphere /app
 USER safesphere
 
 ENV PYTHONPATH=/app:/app/src
-CMD ["python", "verify_phase4.py"]
+CMD ["python", "service.py"]

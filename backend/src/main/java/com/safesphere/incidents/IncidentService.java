@@ -39,9 +39,15 @@ public class IncidentService {
 
     @Transactional(readOnly = true)
     public List<IncidentResponse> listIncidents(UUID tenantId) {
-        return incidentRepository.findAllByTenantIdOrderByCreatedAtDesc(tenantId).stream()
-                .map(IncidentService::toResponse)
-                .toList();
+        return listIncidents(tenantId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<IncidentResponse> listIncidents(UUID tenantId, UUID siteId) {
+        List<Incident> list = (siteId != null)
+                ? incidentRepository.findAllByTenantIdAndSiteIdOrderByCreatedAtDesc(tenantId, siteId)
+                : incidentRepository.findAllByTenantIdOrderByCreatedAtDesc(tenantId);
+        return list.stream().map(IncidentService::toResponse).toList();
     }
 
     @Transactional(readOnly = true)

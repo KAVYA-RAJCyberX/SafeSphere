@@ -27,7 +27,7 @@ export default function IncidentsPage() {
 
   const incidentsQuery = useQuery({
     queryKey: ["incidents"],
-    queryFn: incidentsApi.list,
+    queryFn: () => incidentsApi.list(),
   });
 
   const filtered = useMemo(() => {

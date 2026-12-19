@@ -65,6 +65,15 @@ export const sitesApi = {
 export const camerasApi = {
   list: () => apiRequest<Camera[]>("/api/v1/cameras"),
   get: (id: string) => apiRequest<Camera>(`/api/v1/cameras/${id}`),
+  playback: (id: string) =>
+    apiRequest<{
+      cameraId: string;
+      streamKey: string;
+      hlsUrl: string;
+      webrtcUrl: string;
+      protocol: string;
+      advisoryNote: string;
+    }>(`/api/v1/cameras/${id}/playback`),
   create: (payload: {
     siteId: string;
     name: string;
@@ -92,8 +101,22 @@ export const camerasApi = {
 };
 
 export const incidentsApi = {
-  list: () => apiRequest<Incident[]>("/api/v1/incidents"),
+  list: (siteId?: string) =>
+    apiRequest<Incident[]>(
+      siteId && siteId !== "ALL"
+        ? `/api/v1/incidents?siteId=${encodeURIComponent(siteId)}`
+        : "/api/v1/incidents"
+    ),
   get: (id: string) => apiRequest<Incident>(`/api/v1/incidents/${id}`),
+  evidenceUrl: (id: string) =>
+    apiRequest<{
+      configured: boolean;
+      method: string;
+      objectKey: string;
+      url: string | null;
+      expiresAt: string;
+      message: string;
+    }>(`/api/v1/incidents/${id}/evidence-url`),
   updateStatus: (
     id: string,
     payload: {
@@ -141,4 +164,37 @@ export const licencesApi = {
     apiRequest<Licence>(`/api/v1/licences/${id}/suspend`, {
       method: "POST",
     }),
+};
+
+export const subscriptionsApi = {
+  listPlans: () =>
+    apiRequest<import("@/types").SubscriptionPlan[]>("/api/v1/subscriptions/plans"),
+  overview: () =>
+    apiRequest<import("@/types").PlatformTenantOverview[]>("/api/v1/subscriptions/overview"),
+  issueCommand: (
+    subscriptionId: string,
+    payload: {
+      commandType: import("@/types").RemoteCommandType;
+      reason?: string;
+      newExpiryDate?: string;
+      maxCameras?: number;
+      enabledModules?: string[];
+    }
+  ) =>
+    apiRequest<import("@/types").RemoteCommand>(
+      `/api/v1/subscriptions/${subscriptionId}/commands`,
+      { method: "POST", body: JSON.stringify(payload) }
+    ),
+  verifyApplyCommand: (
+    commandId: string,
+    payload: {
+      payloadBase64: string;
+      signatureBase64: string;
+      algorithm: string;
+    }
+  ) =>
+    apiRequest<import("@/types").RemoteCommand>(
+      `/api/v1/subscriptions/commands/${commandId}/verify-apply`,
+      { method: "POST", body: JSON.stringify(payload) }
+    ),
 };

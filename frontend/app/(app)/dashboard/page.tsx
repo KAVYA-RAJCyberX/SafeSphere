@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import React, { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   AlertTriangle,
@@ -27,9 +27,11 @@ import { Badge, statusTone } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { CameraHealthMatrix } from "@/components/camera-health-matrix";
 
 export default function DashboardPage() {
   const [selectedSiteId, setSelectedSiteId] = useState<string>("ALL");
+  const queryClient = useQueryClient();
 
   const sitesQuery = useQuery({
     queryKey: ["sites"],
@@ -40,8 +42,8 @@ export default function DashboardPage() {
     queryFn: camerasApi.list,
   });
   const incidentsQuery = useQuery({
-    queryKey: ["incidents"],
-    queryFn: incidentsApi.list,
+    queryKey: ["incidents", selectedSiteId],
+    queryFn: () => incidentsApi.list(selectedSiteId),
   });
   const summaryQuery = useQuery({
     queryKey: ["analytics-summary"],
@@ -53,6 +55,13 @@ export default function DashboardPage() {
   });
 
   const { events: liveEvents, connected: sseConnected } = useIncidentStream(true);
+
+  useEffect(() => {
+    if (liveEvents.length === 0) return;
+    queryClient.invalidateQueries({ queryKey: ["incidents"] });
+    queryClient.invalidateQueries({ queryKey: ["analytics-summary"] });
+    queryClient.invalidateQueries({ queryKey: ["analytics-timeseries"] });
+  }, [liveEvents.length, queryClient]);
 
   const filteredCameras = useMemo(() => {
     const list = camerasQuery.data ?? [];
@@ -156,7 +165,7 @@ export default function DashboardPage() {
                   </span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {filteredCameras.length} configured camera(s)
+                  {filteredCameras.length} camera(s) across {sitesQuery.data?.totalElements ?? 0} site(s) · AI-active: 0 (no inference telemetry)
                 </p>
               </CardContent>
             </Card>
@@ -232,6 +241,8 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
           </div>
+
+          <CameraHealthMatrix cameras={filteredCameras} sseConnected={sseConnected} />
 
           <Card>
             <CardHeader>

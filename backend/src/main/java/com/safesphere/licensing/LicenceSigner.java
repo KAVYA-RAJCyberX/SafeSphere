@@ -37,13 +37,19 @@ public class LicenceSigner {
     public LicenceSigner(
             ObjectMapper objectMapper,
             @Value("${safesphere.licensing.rsa-private-key:}") String privateKeyBase64,
-            @Value("${safesphere.licensing.rsa-public-key:}") String publicKeyBase64
+            @Value("${safesphere.licensing.rsa-public-key:}") String publicKeyBase64,
+            @Value("${spring.profiles.active:dev}") String activeProfiles
     ) {
         this.objectMapper = objectMapper;
-        if (privateKeyBase64 != null && !privateKeyBase64.isBlank()
-                && publicKeyBase64 != null && !publicKeyBase64.isBlank()) {
+        boolean hasKeys = privateKeyBase64 != null && !privateKeyBase64.isBlank()
+                && publicKeyBase64 != null && !publicKeyBase64.isBlank();
+        if (hasKeys) {
             this.privateKey = decodePrivateKey(privateKeyBase64);
             this.publicKey = decodePublicKey(publicKeyBase64);
+        } else if (activeProfiles != null && activeProfiles.contains("prod")) {
+            throw new IllegalStateException(
+                    "LICENCE_RSA_PRIVATE_KEY and LICENCE_RSA_PUBLIC_KEY must be configured when running with prod profile"
+            );
         } else {
             log.warn("LICENCE_RSA_PRIVATE_KEY/PUBLIC_KEY not configured; generating ephemeral RSA-2048 key pair for this process");
             KeyPair pair = generateKeyPair();
@@ -92,6 +98,32 @@ public class LicenceSigner {
 
     public String getPublicKeyBase64() {
         return Base64.getEncoder().encodeToString(publicKey.getEncoded());
+    }
+
+    public String signBytesToBase64(byte[] data) {
+        try {
+            Signature signer = Signature.getInstance(ALGORITHM);
+            signer.initSign(privateKey);
+            signer.update(data);
+            return Base64.getEncoder().encodeToString(signer.sign());
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to sign payload", ex);
+        }
+    }
+
+    public boolean verifyBytesSignature(byte[] data, String signatureBase64, String algorithm) {
+        if (!ALGORITHM.equals(algorithm) || data == null || signatureBase64 == null || signatureBase64.isBlank()) {
+            return false;
+        }
+        try {
+            byte[] sigBytes = Base64.getDecoder().decode(signatureBase64);
+            Signature verifier = Signature.getInstance(ALGORITHM);
+            verifier.initVerify(publicKey);
+            verifier.update(data);
+            return verifier.verify(sigBytes);
+        } catch (Exception ex) {
+            return false;
+        }
     }
 
     private KeyPair generateKeyPair() {

@@ -1,0 +1,20 @@
+{
+  "model": "fire",
+  "version": "1.0.0",
+  "source": "APPROVED_RESEARCH_OR_CUSTOMER_FOOTAGE_ONLY",
+  "licence": "CC-BY-4.0 or explicit written customer agreement",
+  "usage_permission": "PENDING_REVIEW",
+  "annotation_format": "COCO_JSON",
+  "classes": [
+    "small_flame",
+    "large_flame",
+    "flame_like_distractor"
+  ],
+  "splits": {
+    "train": "train/",
+    "val": "val/",
+    "test": "test/"
+  },
+  "split_policy": "Split strictly by camera/site/session — never randomly across adjacent video frames.",
+  "data_quality_notes": "Include varied distances, lighting, compression, and distractions (welding, sunlight, LEDs). Never stage unsafe fire scenarios."
+}

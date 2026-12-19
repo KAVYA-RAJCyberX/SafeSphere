@@ -13,6 +13,8 @@ import java.util.UUID;
 public interface CameraRepository extends JpaRepository<Camera, UUID> {
     List<Camera> findAllByTenantId(UUID tenantId);
 
+    List<Camera> findAllByTenantIdAndSiteIdAndStatusNot(UUID tenantId, UUID siteId, String excludedStatus);
+
     Optional<Camera> findByIdAndTenantId(UUID id, UUID tenantId);
 
     Optional<Camera> findByIdAndTenantIdAndStatusNot(UUID id, UUID tenantId, String excludedStatus);
