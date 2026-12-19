@@ -3,6 +3,7 @@ package com.safesphere.cameras;
 import com.safesphere.cameras.dto.CameraResponse;
 import com.safesphere.cameras.dto.CreateCameraRequest;
 import com.safesphere.common.exception.ResourceNotFoundException;
+import com.safesphere.common.security.RtspEncryptionService;
 import com.safesphere.common.tenant.TenantContext;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -30,6 +31,59 @@ import java.util.UUID;
 public class CameraController {
 
     private final CameraRepository cameraRepository;
+    private final CameraZoneRepository cameraZoneRepository;
+    private final RtspEncryptionService rtspEncryptionService;
+
+    public record CreateZoneRequest(
+            @jakarta.validation.constraints.NotBlank String name,
+            @jakarta.validation.constraints.NotNull CameraZoneRuleType ruleType,
+            @jakarta.validation.constraints.Size(min = 3) @Valid List<PolygonPoint> polygonPoints
+    ) {
+    }
+
+    public record ZoneResponse(
+            UUID id,
+            UUID cameraId,
+            String name,
+            CameraZoneRuleType ruleType,
+            List<PolygonPoint> polygonPoints
+    ) {
+    }
+
+    @GetMapping("/{cameraId}/zones")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN','TENANT_ADMIN','SITE_MANAGER','SAFETY_OFFICER','VIEWER')")
+    @Operation(summary = "List detection zones for a camera in the current tenant")
+    public ResponseEntity<List<ZoneResponse>> listZones(@PathVariable UUID cameraId) {
+        UUID tenantId = TenantContext.requireTenantId();
+        cameraRepository.findByIdAndTenantId(cameraId, tenantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Camera not found"));
+        List<ZoneResponse> zones = cameraZoneRepository
+                .findAllByCameraIdAndTenantIdOrderByCreatedAtAsc(cameraId, tenantId).stream()
+                .map(z -> new ZoneResponse(z.getId(), z.getCameraId(), z.getName(), z.getRuleType(), z.getPolygonPoints()))
+                .toList();
+        return ResponseEntity.ok(zones);
+    }
+
+    @PostMapping("/{cameraId}/zones")
+    @PreAuthorize("hasAnyRole('PLATFORM_ADMIN','TENANT_ADMIN','SITE_MANAGER')")
+    @Operation(summary = "Save a polygon detection zone for a camera")
+    public ResponseEntity<ZoneResponse> createZone(
+            @PathVariable UUID cameraId,
+            @Valid @RequestBody CreateZoneRequest request
+    ) {
+        UUID tenantId = TenantContext.requireTenantId();
+        cameraRepository.findByIdAndTenantId(cameraId, tenantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Camera not found"));
+        CameraZone zone = new CameraZone();
+        zone.setTenantId(tenantId);
+        zone.setCameraId(cameraId);
+        zone.setName(request.name().trim());
+        zone.setRuleType(request.ruleType());
+        zone.setPolygonPoints(request.polygonPoints());
+        zone = cameraZoneRepository.save(zone);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ZoneResponse(zone.getId(), zone.getCameraId(), zone.getName(), zone.getRuleType(), zone.getPolygonPoints()));
+    }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('PLATFORM_ADMIN','TENANT_ADMIN','SITE_MANAGER','SAFETY_OFFICER','VIEWER')")
@@ -61,7 +115,7 @@ public class CameraController {
         camera.setTenantId(tenantId);
         camera.setSiteId(request.siteId());
         camera.setName(request.name().trim());
-        camera.setRtspUrlEncrypted(request.rtspUrlEncrypted());
+        camera.setRtspUrlEncrypted(rtspEncryptionService.encrypt(request.rtspUrlEncrypted()));
         camera.setZoneName(request.zoneName());
         camera.setStatus("ACTIVE");
         Camera saved = cameraRepository.save(camera);

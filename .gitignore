@@ -8,6 +8,23 @@ infrastructure/docker/.env
 backend/target/
 *.jar
 *.class
+frontend/node_modules/
+frontend/.next/
+frontend/playwright-report/
+frontend/test-results/
+
+# Python virtual envs, caches & runtime artifacts
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+*.db
+*.mp4
+ai-engine/verify_phase4_output/
+ai-engine/fake_cam_output/
+ai-engine/live_output/
+ai-engine/live_smoke_out/
+ai-engine/snapshots/
 
 # Logs & IDE files
 *.log

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safesphere-ai-engine"
+version = "0.2.0"
+description = "Modular advisory AI video analytics pipeline for SafeSphere AI"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]
+testpaths = ["tests"]

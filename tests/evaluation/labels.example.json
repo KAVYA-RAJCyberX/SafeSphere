@@ -1,0 +1,12 @@
+{
+  "videos": [
+    {
+      "file": "site1_gate_morning.mp4",
+      "duration_seconds": 3600,
+      "ground_truth_events": [
+        { "type": "ZONE_INTRUSION", "timestamp_s": 124.0 },
+        { "type": "PPE_VIOLATION", "timestamp_s": 412.5 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+cameras:
+  - camera_id: cam1
+    rtsp_url: rtsp://localhost:8554/cam1
+    target_fps: 2.0
+    max_reconnect_seconds: 60.0
+    enabled: true
